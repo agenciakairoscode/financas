@@ -1,6 +1,6 @@
 {
-  "name": "Nossas Finanças",
-  "short_name": "Finanças",
+  "name": "Nossos Gastos",
+  "short_name": "Gastos",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#4b3df0",

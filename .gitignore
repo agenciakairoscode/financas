@@ -3,4 +3,3 @@ config.local.json
 qr-code.png
 dados/
 *.db
-contas.local.json

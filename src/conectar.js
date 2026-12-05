@@ -29,9 +29,7 @@ if (!config.senhaPainel) {
 if (!config.chaveSessao) config.chaveSessao = randomBytes(32).toString('base64url');
 writeFileSync(ARQ_CONFIG, JSON.stringify(config, null, 2));
 
-const ARQ_CONTAS = join(RAIZ, 'contas.local.json');
-const valores = existsSync(ARQ_CONTAS) ? JSON.parse(readFileSync(ARQ_CONTAS, 'utf8')) : {};
-const dados = carregarDados(config.senhaPainel, valores);
+const dados = carregarDados(config.senhaPainel);
 // sessão nova em pasta fixa: se cair no meio, a próxima tentativa aproveita o que já foi pareado
 const pasta = join(tmpdir(), 'wa-sessao-conectar');
 let pronto = false, falhou = false;

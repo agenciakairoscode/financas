@@ -10,13 +10,13 @@ test('só o grupo liberado e só mensagens depois da conexão', () => {
   const agora = Math.floor(new Date('2026-12-05T10:00:00-03:00') / 1000);
   Object.assign(d.config, { grupo: 'casal@g.us', ativadoEm: agora });
   const r = processar(d, [
-    msg('1', 'casal@g.us', 'mercado 100', agora - 3600),   // histórico: não entra
-    msg('2', 'outro@g.us', 'pizza 80', agora + 60),         // outro grupo: não entra
-    msg('3', '5551@s.whatsapp.net', 'uber 20', agora + 60), // conversa: não entra
-    msg('4', 'casal@g.us', 'ativar', agora + 60),           // não muda nada
+    msg('1', 'casal@g.us', 'mercado 100', agora - 3600),
+    msg('2', 'outro@g.us', 'pizza 80', agora + 60),
+    msg('3', '5551@s.whatsapp.net', 'uber 20', agora + 60),
     msg('5', 'casal@g.us', 'farmácia 50', agora + 120, false),
   ]);
   assert.deepEqual(d.lancamentos.map((l) => l.descricao), ['Farmácia']);
-  assert.equal(d.config.grupo, 'casal@g.us');
-  assert.equal(r.grupo, 'casal@g.us');
+  assert.match(r.texto, /Anotei/);
+  processar(d, [msg('5', 'casal@g.us', 'farmácia 50', agora + 120, false)]);
+  assert.equal(d.lancamentos.length, 1); // não duplica
 });

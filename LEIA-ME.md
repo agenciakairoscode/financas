@@ -1,4 +1,4 @@
-# Nossas Finanças — controle pelo WhatsApp
+# Nossos Gastos — controle pelo WhatsApp
 
 Vocês mandam mensagens num grupo do WhatsApp e um robô no GitHub lê o grupo a cada ~30 minutos, anota tudo, responde no grupo e atualiza o painel no celular. **O computador não precisa ficar ligado.**
 
@@ -8,43 +8,38 @@ Vocês mandam mensagens num grupo do WhatsApp e um robô no GitHub lê o grupo a
 - **Login do WhatsApp:** `estado/sessao.enc`, também criptografado (chave `CHAVE_SESSAO`).
 - Senha e chave ficam só nos *Secrets* do GitHub e no seu `config.local.json` (que nunca sobe).
 
-## Contas
-Conta Banrisul (com cheque especial), Cartão de crédito, BanriCompras, BanriAlimentação e Mercado Pago (Pix).
-Os saldos e limites iniciais ficam em `contas.local.json` (só no seu computador) e depois só existem criptografados.
+## A ideia
+Só controle de gastos: vocês lançam tudo o que entra e sai e, no fim do mês, conferem. Sem saldos de banco nem cartões.
 
-| Conta | Como citar na mensagem |
-|---|---|
-| Conta Banrisul | (padrão, não precisa dizer nada) · `débito` · `conta` |
-| Cartão de crédito | `no crédito` · `cartão` |
-| BanriCompras | `pra 30` · `banricompras` (sai da conta 30 dias depois) |
-| BanriAlimentação | `alimentação` · `vale` |
-| Mercado Pago | `pix` · `mercado pago` · `mp` |
+## Pelo app (jeito mais fácil)
+Toque no **+** amarelo: **NOVO LANÇAMENTO** › Entrada ou Saída › categoria › valor. O app monta a mensagem e abre o WhatsApp; é só escolher o grupo e enviar.
 
-## O que mandar no grupo
+- **Saídas:** Mercado · Alimentação · Casa · Carro · Saúde · Lazer · Compras · Outros
+- **Entradas:** Salário · Extra · Outros
+- Em **Carro**, marque *Enchi o tanque* e informe o km do painel (litros opcionais) para a média de combustível.
+- Em **Casa**, os fixos (Luz, Água, Internet, Casa) aparecem como atalho. Sem valor, ele usa o valor da conta que chegou.
+
+O app tem 2 abas: **Início** (saldo do mês, previsão com os fixos, para onde foi o dinheiro e combustível) e **Lançamentos** (lista do mês, com exportação para planilha).
+
+## Direto no grupo
 | Mensagem | O que acontece |
 |---|---|
-| `mercado 150` | gasto na conta Banrisul |
-| `xis 45 no crédito` | gasto no cartão |
-| `farmácia 80 pra 30` | BanriCompras: usa o limite agora e sai da conta em 30 dias |
-| `rancho 210 alimentação` | BanriAlimentação |
-| `padaria 12 pix` | Mercado Pago |
-| `+3000 salário` | entrada na conta |
-| `gasolina 250 km 45320` | combustível + quilometragem (tanque cheio). Opcional: `40 litros` ou `a 6,19` |
-| `a pagar` + linhas `luz 180 dia 8` | contas do mês (lista mandada depois do dia 25 vale para o mês seguinte; ou `a pagar janeiro`) |
-| `luz veio 187,40` | valor real de uma conta que estava só estimada |
-| `paguei luz` / `paguei fatura 900` | marca como paga (fatura = conta paga o cartão) |
-| `fixa internet 120 dia 10` | conta que se repete todo mês |
-| `ajustar conta -1500` / `ajustar crédito 900` / `saldo pix 800` | acerta com o que o banco mostra |
-| `transferi 500 do pix pra conta` | transferência entre contas |
-| `saldo` · `pendentes` · `extrato` · `categorias` · `apagar` · `ajuda` | perguntas e desfazer |
+| `mercado 150` | saída (a categoria é deduzida pela palavra) |
+| `pizza 80 #alimentação` | a `#` escolhe a categoria |
+| `+3000 salário` | entrada |
+| `gasolina 250 km 45320` | combustível com tanque cheio. Opcional: `40 litros` |
+| `luz veio 187,40` | a conta chegou (atualiza a previsão) |
+| `luz 187,40` ou `paguei luz` | pagou o fixo do mês |
+| `fixo internet 120 dia 10` | cadastra um gasto fixo · `tirar fixo internet` remove |
+| `resumo` · `fixos` · `extrato` · `apagar` · `ajuda` | perguntas e desfazer |
 
 Várias linhas numa mensagem = vários lançamentos. Conversa normal é ignorada.
 
-## Contas fixas e lembretes
-- **Luz:** vence dia 8; leitura por volta do dia 11 do mês anterior. Do dia 14 em diante o robô cobra o valor real.
-- **Água:** vence dia 16; leitura entre os dias 1 e 8. Do dia 9 em diante o robô cobra o valor real.
-- **Internet e Casa:** valor fixo. Mande uma vez `fixa internet 120 dia 10` e `fixa casa 1200 dia 5`.
-- Todo mês o robô já coloca essas contas na lista com a **média** (luz e água) ou o último valor (fixas), marcado como *estimado*, e avisa no grupo um dia antes do vencimento.
+## Gastos fixos (previsão)
+- **Luz:** vence dia 8; leitura por volta do dia 11 do mês anterior. Do dia 14 em diante o robô pede o valor real.
+- **Água:** vence dia 16; leitura entre os dias 1 e 8. Do dia 9 em diante o robô pede o valor real.
+- **Internet e Casa:** valor fixo. Mande uma vez `fixo internet 120 dia 10` e `fixo casa 1200 dia 5`.
+- Cada mês a previsão mostra os fixos com a **média** (luz e água) ou o último valor, quanto falta pagar e o **saldo previsto** do fim do mês. O robô avisa no grupo um dia antes do vencimento.
 
 ## Combustível
 Sempre que encher o tanque, mande o valor e o km do painel. A partir do 2º tanque aparece a média em **R$/km**; se mandar os litros, também em **km/l**.

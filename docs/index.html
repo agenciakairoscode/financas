@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#4b3df0">
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Nossas Finanças</title>
+<title>Nossos Gastos</title>
 <link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
 <div class="cadeado" id="cadeado">
   <form id="form-senha">
     <div class="logo"><svg viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h10a1 1 0 0 1 1 1v2H7"/><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="16.5" cy="13.5" r="1.3"/></svg></div>
-    <h1>Nossas Finanças</h1>
+    <h1>Nossos Gastos</h1>
     <p>Digite a senha do painel</p>
     <input type="password" id="senha" autocomplete="current-password" placeholder="Senha" required>
     <label class="lembrar"><input type="checkbox" id="lembrar" checked> Lembrar neste celular</label>
@@ -28,130 +28,114 @@
 </div>
 
 <div class="app" id="app" hidden>
+  <header class="topo">
+    <button class="seta" data-mes="-1" aria-label="Mês anterior">‹</button>
+    <div class="titulo-mes"><h1 id="nome-mes"></h1><small id="atualizado"></small></div>
+    <button class="seta" data-mes="1" aria-label="Próximo mês">›</button>
+  </header>
 
   <!-- INÍCIO -->
   <section class="tela ativa" id="tela-inicio">
-    <header class="topo">
-      <div>
-        <p class="ola">Olá 👋 <span id="atualizado"></span></p>
-        <h1>Hoje, <span id="hoje"></span></h1>
-      </div>
-      <button class="seta" data-abrir="ajuda" aria-label="Como usar">?</button>
-    </header>
-
     <div class="cartao-saldo">
-      <div class="linha-topo"><small>Conta Banrisul</small><span class="pilula" id="pilula-conta"></span></div>
-      <strong id="saldo-conta">R$ 0,00</strong>
-      <div class="barra-especial"><i id="barra-especial"></i></div>
-      <div class="mini">
-        <span>Especial usado <b id="especial-usado"></b></span>
-        <span>Livre <b id="especial-livre"></b></span>
+      <small>Saldo do mês</small>
+      <strong id="saldo">R$ 0,00</strong>
+      <div class="entra-sai">
+        <div><span class="seta-mini entrada">↑</span><span><small>Entradas</small><b id="entradas"></b></span></div>
+        <div><span class="seta-mini saida">↓</span><span><small>Saídas</small><b id="saidas"></b></span></div>
       </div>
     </div>
 
-    <div class="cartao-previsao" id="previsao"></div>
-
-    <h2 class="titulo-secao">Cartões e carteiras</h2>
-    <div class="carrossel" id="cartoes"></div>
-
-    <h2 class="titulo-secao">Atividade recente <a href="#" data-ir="lancamentos">ver tudo</a></h2>
-    <ul class="lista" id="recentes"></ul>
-  </section>
-
-  <!-- CONTAS DO MÊS -->
-  <section class="tela" id="tela-contas">
-    <header class="topo">
-      <div><p class="ola">Contas do mês</p><h1 class="nome-mes"></h1></div>
-      <div class="seletor-mes"><button class="seta" data-mes="-1" aria-label="Mês anterior">‹</button><button class="seta" data-mes="1" aria-label="Próximo mês">›</button></div>
-    </header>
-    <div class="resumo-contas" id="resumo-contas"></div>
-    <ul class="lista" id="lista-contas"></ul>
-    <h2 class="titulo-secao" id="titulo-banri">BanriCompras a cair na conta</h2>
-    <ul class="lista" id="lista-banri"></ul>
-  </section>
-
-  <!-- RELATÓRIO -->
-  <section class="tela" id="tela-relatorio">
-    <div class="relatorio-topo">
-      <div class="abas">
-        <button class="aba" data-tipo="receita">Entradas</button>
-        <button class="aba ativa" data-tipo="despesa">Gastos</button>
-      </div>
-      <div class="grafico" id="grafico"></div>
+    <div class="bloco">
+      <div class="cab-bloco"><h2>Previsão do mês</h2><button class="ajuda-mini" data-abrir="ajuda" aria-label="Como usar">?</button></div>
+      <ul class="fixos" id="fixos"></ul>
+      <div class="linha-total"><span>Fixos que faltam pagar</span><b id="falta-fixos"></b></div>
+      <div class="linha-total destaque"><span>Saldo previsto no fim do mês</span><b id="saldo-previsto"></b></div>
     </div>
-    <h2 class="titulo-secao"><span>Relatório de <span class="nome-mes"></span></span>
-      <span class="seletor-mes"><button class="seta pequena" data-mes="-1" aria-label="Mês anterior">‹</button><button class="seta pequena" data-mes="1" aria-label="Próximo mês">›</button></span>
-    </h2>
-    <div class="grade" id="grade-categorias"></div>
-    <h2 class="titulo-secao">Combustível</h2>
-    <div id="combustivel"></div>
-    <h2 class="titulo-secao">Contas fixas (média)</h2>
-    <ul class="lista" id="lista-fixas"></ul>
+
+    <div class="bloco">
+      <div class="cab-bloco"><h2>Para onde foi</h2></div>
+      <div id="categorias"></div>
+    </div>
+
+    <div class="bloco">
+      <div class="cab-bloco"><h2>Combustível</h2></div>
+      <div id="combustivel"></div>
+    </div>
   </section>
 
   <!-- LANÇAMENTOS -->
   <section class="tela" id="tela-lancamentos">
-    <header class="topo">
-      <div><p class="ola">Lançamentos</p><h1 class="nome-mes"></h1></div>
-      <div class="seletor-mes"><button class="seta" data-mes="-1" aria-label="Mês anterior">‹</button><button class="seta" data-mes="1" aria-label="Próximo mês">›</button></div>
-    </header>
     <div class="filtros">
       <button class="chip ativo" data-filtro="todos">Todos</button>
-      <button class="chip" data-filtro="despesa">Gastos</button>
-      <button class="chip" data-filtro="receita">Entradas</button>
+      <button class="chip" data-filtro="saida">Saídas</button>
+      <button class="chip" data-filtro="entrada">Entradas</button>
       <button class="chip exportar" id="exportar">⬇ Planilha</button>
     </div>
     <ul class="lista" id="todos"></ul>
   </section>
 
-  <button class="botao-mais" id="abrir-novo" aria-label="Novo lançamento">+</button>
-
   <nav class="menu">
-    <button class="item ativo" data-ir="inicio" aria-label="Início"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></button>
-    <button class="item" data-ir="contas" aria-label="Contas do mês"><svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16l-3-2-3 2-2-2-3 2-3-2-2 2z"/><path class="linha" d="M8 8h8M8 12h8M8 16h5"/></svg><i class="contador" id="contador-pendentes"></i></button>
-    <button class="item" data-ir="relatorio" aria-label="Relatório"><svg viewBox="0 0 24 24"><path d="M12 3v9h9A9 9 0 1 1 12 3z"/><path d="M15 2.5A7 7 0 0 1 21.5 9H15z"/></svg></button>
-    <button class="item" data-ir="lancamentos" aria-label="Lançamentos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path class="linha" d="M7 9h10M7 13h10M7 17h6"/></svg></button>
+    <button class="item ativo" data-ir="inicio"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span></button>
+    <button class="botao-mais" id="abrir-novo" aria-label="Novo lançamento">+</button>
+    <button class="item" data-ir="lancamentos"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path class="linha" d="M7 9h10M7 13h10M7 17h6"/></svg><span>Lançamentos</span></button>
   </nav>
 </div>
 
-<!-- NOVO (monta a mensagem e abre o WhatsApp) -->
+<!-- NOVO LANÇAMENTO (passo a passo, monta a mensagem e abre o WhatsApp) -->
 <div class="fundo-modal" id="modal-novo">
-  <form class="folha" id="form-novo">
+  <div class="folha" id="folha-novo">
     <div class="pegador"></div>
-    <h3>Novo lançamento</h3>
-    <div class="alternar">
-      <label><input type="radio" name="tipo" value="despesa" checked><span>Gasto</span></label>
-      <label><input type="radio" name="tipo" value="receita"><span>Entrada</span></label>
+    <div class="cab-novo">
+      <button class="voltar" id="voltar" aria-label="Voltar">‹</button>
+      <h3>NOVO LANÇAMENTO</h3>
+      <span class="passo" id="passo"></span>
     </div>
-    <label class="campo-valor">R$ <input name="valor" inputmode="decimal" placeholder="0,00" required autocomplete="off"></label>
-    <label class="campo"><span>O que foi</span><input name="descricao" placeholder="Ex.: mercado" autocomplete="off" required></label>
-    <div class="campo"><span>Pago com</span>
-      <div class="opcoes-conta" id="opcoes-conta"></div>
+
+    <div class="etapa" data-etapa="1">
+      <p class="pergunta">É entrada ou saída?</p>
+      <div class="dois">
+        <button class="grande saida" data-tipo="saida"><span>↓</span>Saída<small>gastei / paguei</small></button>
+        <button class="grande entrada" data-tipo="entrada"><span>↑</span>Entrada<small>recebi</small></button>
+      </div>
     </div>
-    <p class="previa">Vai mandar no grupo: <b id="previa-msg">—</b></p>
-    <button type="submit" class="botao-principal botao-whats">Enviar pelo WhatsApp</button>
-  </form>
+
+    <div class="etapa" data-etapa="2">
+      <p class="pergunta">Qual categoria?</p>
+      <div class="grade-cats" id="grade-cats"></div>
+    </div>
+
+    <form class="etapa" data-etapa="3" id="form-valor">
+      <div class="escolha" id="escolha"></div>
+      <label class="campo-valor">R$ <input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+      <div class="atalhos" id="atalhos"></div>
+      <label class="campo"><span>Descrição (opcional)</span><input name="descricao" placeholder="Ex.: pizza" autocomplete="off" maxlength="40"></label>
+      <div id="campos-carro" hidden>
+        <label class="marcar"><input type="checkbox" name="tanque"> <span>Enchi o tanque (entra na média)</span></label>
+        <div class="dois-campos" id="campos-tanque" hidden>
+          <label class="campo"><span>Km do painel</span><input name="km" inputmode="numeric" placeholder="45320" autocomplete="off"></label>
+          <label class="campo"><span>Litros (opcional)</span><input name="litros" inputmode="decimal" placeholder="40" autocomplete="off"></label>
+        </div>
+      </div>
+      <p class="previa">Vai mandar no grupo: <b id="previa-msg">—</b></p>
+      <button type="submit" class="botao-principal botao-whats">Enviar pelo WhatsApp</button>
+    </form>
+  </div>
 </div>
 
 <!-- AJUDA -->
 <div class="fundo-modal" id="modal-ajuda">
   <div class="folha">
     <div class="pegador"></div>
-    <h3>O que mandar no grupo</h3>
+    <h3>Também dá pra mandar direto no grupo</h3>
     <div class="dicas">
-      <div><code>mercado 150</code><span>gasto na conta</span></div>
-      <div><code>xis 45 no crédito</code><span>cartão de crédito</span></div>
-      <div><code>farmácia 80 pra 30</code><span>BanriCompras</span></div>
-      <div><code>rancho 210 alimentação</code><span>BanriAlimentação</span></div>
-      <div><code>padaria 12 pix</code><span>Mercado Pago</span></div>
+      <div><code>mercado 150</code><span>saída</span></div>
+      <div><code>pizza 80 #alimentação</code><span>escolhe a categoria</span></div>
       <div><code>+3000 salário</code><span>entrada</span></div>
-      <div><code>gasolina 250 km 45320</code><span>tanque cheio + km</span></div>
-      <div><code>a pagar ↵ luz 180 dia 8</code><span>contas do mês</span></div>
-      <div><code>luz veio 187,40</code><span>valor real da conta</span></div>
-      <div><code>paguei luz</code><span>marca como paga</span></div>
-      <div><code>fixa internet 120 dia 10</code><span>repete todo mês</span></div>
-      <div><code>ajustar conta -1500</code><span>acerta com o banco</span></div>
-      <div><code>saldo</code> <code>pendentes</code> <code>apagar</code><span></span></div>
+      <div><code>gasolina 250 km 45320</code><span>tanque cheio</span></div>
+      <div><code>luz veio 187,40</code><span>a conta chegou</span></div>
+      <div><code>luz 187,40</code><span>paguei o fixo</span></div>
+      <div><code>fixo internet 120 dia 10</code><span>novo fixo</span></div>
+      <div><code>resumo</code> <code>fixos</code> <code>apagar</code><span></span></div>
     </div>
     <p class="nota">O robô lê o grupo a cada ~30 min e responde tudo de uma vez. <button class="link" id="sair">Sair deste celular</button></p>
   </div>

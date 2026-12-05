@@ -7,16 +7,15 @@ import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
 import { cifrar, decifrar } from './cripto.js';
-import { dadosNovos } from '../docs/financas.js';
+import { dadosNovos, migrar } from '../docs/financas.js';
 
 export const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const ARQ_DADOS = process.env.ARQ_DADOS || join(RAIZ, 'docs', 'dados.enc');
 export const ARQ_SESSAO = process.env.ARQ_SESSAO || join(RAIZ, 'estado', 'sessao.enc');
 
-// valoresIniciais: saldos e limites (só usados quando ainda não há dados)
-export function carregarDados(senha, valoresIniciais = {}) {
-  if (!existsSync(ARQ_DADOS)) return dadosNovos(undefined, valoresIniciais);
-  return decifrar(readFileSync(ARQ_DADOS, 'utf8'), senha);
+export function carregarDados(senha) {
+  if (!existsSync(ARQ_DADOS)) return dadosNovos();
+  return migrar(decifrar(readFileSync(ARQ_DADOS, 'utf8'), senha));
 }
 
 export function salvarDados(dados, senha) {
