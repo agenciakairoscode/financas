@@ -51,7 +51,7 @@ Sempre que encher o tanque, mande o valor e o km do painel. A partir do 2º tanq
 
 ## Instalação (uma vez só)
 1. Crie um repositório no GitHub (ex.: `financas`), **público**: o GitHub Pages grátis só funciona em repositório público, e por isso tudo é criptografado.
-2. Dê dois cliques em **CONECTAR.bat**. Escolha a senha do painel, escaneie o QR no celular (WhatsApp › Aparelhos conectados) e mande `ativar` no grupo do casal.
+2. Dê dois cliques em **CONECTAR.bat**. Escolha a senha do painel, escaneie o QR no celular (WhatsApp › Aparelhos conectados) e espere ele achar o grupo **CONTAS CASAL 2026** (só esse grupo é lido, e só as mensagens novas).
 3. Suba os arquivos para o repositório.
 4. No GitHub, em **Settings › Secrets and variables › Actions**, crie `SENHA_PAINEL` (a senha que você escolheu) e `CHAVE_SESSAO` (está em `config.local.json`).
 5. Em **Settings › Pages**, escolha *Deploy from a branch*, depois `main` e `/docs`.

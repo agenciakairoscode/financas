@@ -1,7 +1,7 @@
 // Liga no WhatsApp, junta as mensagens novas do grupo e devolve o socket.
 import {
   makeWASocket, useMultiFileAuthState, fetchLatestBaileysVersion, Browsers,
-  normalizeMessageContent, isJidGroup, DisconnectReason,
+  normalizeMessageContent, isJidGroup, DisconnectReason, proto,
 } from '@whiskeysockets/baileys';
 import pino from 'pino';
 import { interpretarMensagem } from './parser.js';
@@ -17,8 +17,21 @@ export function textoDa(msg) {
   return c.conversation || c.extendedTextMessage?.text || c.imageMessage?.caption || c.videoMessage?.caption || '';
 }
 
+// Nome do único grupo que o robô pode ler
+export const GRUPO_NOME = process.env.GRUPO_NOME || 'CONTAS CASAL 2026';
+const normalizarNome = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+
+// Procura o grupo pelo nome (só lê os nomes dos grupos, nenhuma mensagem)
+export async function acharGrupo(sock, nome = GRUPO_NOME) {
+  const grupos = await sock.groupFetchAllParticipating();
+  const alvo = normalizarNome(nome);
+  return Object.values(grupos).find((g) => normalizarNome(g.subject) === alvo) || null;
+}
+
 // Abre a conexão. aoQR(qr) é chamado quando precisa escanear.
-export async function conectar(pastaSessao, { aoQR, aoMensagens, aoEvento } = {}) {
+// grupoPermitido() devolve o id do único grupo liberado: TODO o resto (outros grupos,
+// conversas, status, canais) é descartado antes de ser descriptografado.
+export async function conectar(pastaSessao, { aoQR, aoMensagens, aoEvento, grupoPermitido } = {}) {
   const { state, saveCreds } = await useMultiFileAuthState(pastaSessao);
   let version;
   try { ({ version } = await fetchLatestBaileysVersion()); } catch {}
@@ -29,6 +42,13 @@ export async function conectar(pastaSessao, { aoQR, aoMensagens, aoEvento } = {}
     browser: Browsers.windows('Controle Financeiro'),
     markOnlineOnConnect: false,
     syncFullHistory: false,
+    // sem histórico de conversas: só o mínimo técnico (nomes e mapeamento de contatos)
+    shouldSyncHistoryMessage: ({ syncType }) => syncType === proto.HistorySync.HistorySyncType.PUSH_NAME || syncType === proto.HistorySync.HistorySyncType.NON_BLOCKING_DATA,
+    shouldIgnoreJid: (jid) => {
+      if (!jid) return false;
+      if (jid.endsWith('@g.us')) { const g = grupoPermitido?.(); return !g || jid !== g; }
+      return true; // conversas individuais (inclusive as suas), status, canais, listas de transmissão
+    },
   });
   sock.ev.on('creds.update', saveCreds);
   sock.ev.on('connection.update', (u) => {
@@ -36,7 +56,6 @@ export async function conectar(pastaSessao, { aoQR, aoMensagens, aoEvento } = {}
     aoEvento?.(u);
   });
   sock.ev.on('messages.upsert', ({ messages }) => aoMensagens?.(messages));
-  sock.ev.on('messaging-history.set', ({ messages }) => aoMensagens?.(messages || []));
   return { sock, saveCreds };
 }
 
@@ -132,16 +151,8 @@ export function processar(dados, mensagens, { painel } = {}) {
   const linhas = [];
   const comandos = new Set();
   for (const { msg, jid, texto, ts } of novas) {
-    const ehAtivar = /^[!/#]?\s*ativar( grupo)?\s*$/i.test(texto);
-    if (ehAtivar) {
-      dados.config.grupo = jid;
-      dados.config.ativadoEm = ts;
-      dados.processadas.push(msg.key.id);
-      comandos.add('ativado');
-      continue;
-    }
     if (!dados.config.grupo || jid !== dados.config.grupo) continue;
-    if (ts && ts < (dados.config.ativadoEm || ativadoEm)) continue; // antes de ativar
+    if (ts && ts < (dados.config.ativadoEm || ativadoEm)) continue; // antes da conexão: histórico não entra
     dados.processadas.push(msg.key.id);
 
     const data = dataLocal(ts ? new Date(ts * 1000) : new Date());
@@ -152,7 +163,7 @@ export function processar(dados, mensagens, { painel } = {}) {
       msg: msg.key.id,
     };
     for (const item of interpretarMensagem(texto, mesDe(data))) {
-      if (item.acao === 'comando') { comandos.add(item.comando); continue; }
+      if (item.acao === 'comando') { if (item.comando !== 'ativar') comandos.add(item.comando); continue; }
       const r = aplicar(dados, item, meta);
       if (r) {
         const quem = meta.nome && meta.nome !== 'Eu' ? ` — ${meta.nome.split(' ')[0]}` : '';
@@ -167,7 +178,6 @@ export function processar(dados, mensagens, { painel } = {}) {
   if (!dados.config.grupo) return null;
 
   const partes = [];
-  if (comandos.has('ativado')) partes.push('Pronto! A partir de agora anoto as finanças deste grupo. Mande *ajuda* para ver como usar.');
   if (linhas.length) partes.push(`*Anotei ${linhas.length === 1 ? '1 item' : linhas.length + ' itens'}:*\n${linhas.join('\n')}`);
   if (comandos.has('ajuda')) partes.push(AJUDA.replace(MARCA + ' ', ''));
   if (comandos.has('pendentes')) partes.push(textoPendentes(dados));

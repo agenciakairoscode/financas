@@ -23,6 +23,7 @@ let aberto = false, pendentesOk = false, saiu = false, perdeuLogin = false;
 
 const { sock, saveCreds } = await conectar(pasta, {
   aoQR: () => { perdeuLogin = true; },
+  grupoPermitido: () => dados.config.grupo,
   aoMensagens: (msgs) => { recebidas.push(...msgs); ultimoMovimento = Date.now(); },
   aoEvento: (u) => {
     if (u.connection === 'open') { aberto = true; ultimoMovimento = Date.now(); console.log('Conectado.'); }
