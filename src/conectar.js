@@ -66,7 +66,7 @@ async function ligar() {
           Object.assign(dados.config, { grupo: g.id, grupoNome: g.subject });
           if (novo || !dados.config.ativadoEm) dados.config.ativadoEm = Math.floor(Date.now() / 1000);
           console.log(`  Grupo encontrado: ${g.subject}. Só ele vai ser lido, e só daqui para frente.`);
-          await sock.sendMessage(g.id, { text: `${MARCA} Olá! A partir de agora anoto as finanças deste grupo (só deste, e só as mensagens novas). Mande *ajuda* para ver como usar.` });
+          await sock.sendMessage(g.id, { text: `${MARCA} A paz do Senhor! A partir de agora anoto as finanças deste grupo (só deste, e só as mensagens novas). Mande *ajuda* para ver como usar. 🙏` });
           pronto = true;
         } catch (e) { console.error('Erro ao procurar o grupo:', e.message); falhou = true; }
       }

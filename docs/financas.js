@@ -2,9 +2,11 @@
 // Só entradas e saídas por categoria, gastos fixos com previsão e média de combustível.
 
 export const VERSAO = 2;
+export const DIZIMO = 0.1; // "Trazei todos os dízimos à casa do tesouro" (Malaquias 3:10)
 
 // Poucas categorias, para o fechamento do mês ficar organizado
 export const CATEGORIAS_SAIDA = [
+  { nome: 'Dízimo', icone: 'dizimo', chaves: ['dizimo', 'dizimos', 'oferta', 'ofertas', 'igreja', 'missoes', 'primicias'] },
   { nome: 'Mercado', icone: 'mercado', chaves: ['mercado', 'supermercado', 'feira', 'hortifruti', 'atacadao', 'assai', 'carrefour', 'padaria', 'acougue', 'zaffari', 'bistek', 'rancho', 'fruteira'] },
   { nome: 'Alimentação', icone: 'alimentacao', chaves: ['restaurante', 'lanche', 'pizza', 'ifood', 'hamburguer', 'xis', 'almoco', 'janta', 'jantar', 'cafe', 'marmita', 'delivery', 'sorvete', 'acai', 'churrasco', 'lanchonete', 'pastel', 'alimentacao'] },
   { nome: 'Casa', icone: 'casa', chaves: ['casa', 'aluguel', 'condominio', 'luz', 'energia', 'ceee', 'rge', 'agua', 'corsan', 'dmae', 'gas', 'internet', 'iptu', 'reforma', 'limpeza', 'moveis', 'celular', 'telefone', 'netflix', 'spotify', 'assinatura', 'streaming', 'diarista', 'faxina', 'conta'] },
@@ -151,7 +153,11 @@ export function resumoDoMes(dados, mes = mesDe(hojeISO())) {
   const fixos = fixosDoMes(dados, mes);
   const fixosPendentes = r2(fixos.filter((f) => !f.pago).reduce((s, f) => s + (f.valor || 0), 0));
   const fixosTotal = r2(fixos.reduce((s, f) => s + (f.valor || 0), 0));
-  const saidasPrevistas = r2(saidas + fixosPendentes); // o que já saiu + fixos que faltam
+  // dízimo: 10% de tudo o que entrou no mês
+  const dizimoDevido = r2(entradas * DIZIMO);
+  const dizimoEntregue = r2(doMes.filter((l) => l.tipo === 'saida' && l.categoria === 'Dízimo').reduce((s, l) => s + l.valor, 0));
+  const dizimo = { devido: dizimoDevido, entregue: dizimoEntregue, falta: r2(Math.max(0, dizimoDevido - dizimoEntregue)) };
+  const saidasPrevistas = r2(saidas + fixosPendentes + dizimo.falta); // o que já saiu + fixos e dízimo que faltam
   const porMes = {};
   for (const l of dados.lancamentos) {
     const m = mesDe(l.data);
@@ -159,7 +165,7 @@ export function resumoDoMes(dados, mes = mesDe(hojeISO())) {
     porMes[m][l.tipo === 'entrada' ? 'entradas' : 'saidas'] += l.valor;
   }
   return {
-    mes, entradas, saidas, saldo: r2(entradas - saidas), porCategoria, fixos, fixosPendentes, fixosTotal, saidasPrevistas,
+    mes, entradas, saidas, saldo: r2(entradas - saidas), porCategoria, dizimo, fixos, fixosPendentes, fixosTotal, saidasPrevistas,
     saldoPrevisto: r2(entradas - saidasPrevistas),
     porMes: Object.values(porMes).sort((a, b) => a.mes.localeCompare(b.mes)),
     combustivel: estatisticasCombustivel(dados),
@@ -196,7 +202,16 @@ export function aplicar(dados, item, meta) {
       if (fixa.previsto) delete fixa.previsto[mesFixa];
     }
     dados.lancamentos.push(l);
-    return `${l.tipo === 'entrada' ? '🟢 +' : '🔴 −'}${dinheiro(valor)} ${l.descricao}${l.categoria !== l.descricao ? ` · ${l.categoria}` : ""}${fixa ? ` · fixo de ${nomeMes(mesFixa)} ✓` : ''}`;
+    let extra = '';
+    if (l.tipo === 'entrada') extra = `
+   🙏 Dízimo desta entrada: ${dinheiro(r2(valor * DIZIMO))}`;
+    if (l.categoria === 'Dízimo') {
+      const d = resumoDoMes(dados, mesDe(data)).dizimo;
+      extra = d.falta > 0 ? `
+   🙏 Deus abençoe! Falta ${dinheiro(d.falta)} para os 10% de ${nomeMes(mesDe(data))}` : `
+   🙏 Dízimo de ${nomeMes(mesDe(data))} completo. Deus abençoe a sua fidelidade!`;
+    }
+    return `${l.tipo === 'entrada' ? '🟢 +' : '🔴 −'}${dinheiro(valor)} ${l.descricao}${l.categoria !== l.descricao ? ` · ${l.categoria}` : ""}${fixa ? ` · fixo de ${nomeMes(mesFixa)} ✓` : ''}${extra}`;
   }
   if (item.acao === 'abastecimento') {
     const l = { id: novoId(), ...base, tipo: 'saida', valor: item.valor, categoria: 'Carro', descricao: item.descricao || 'Combustível', combustivel: true };
@@ -259,6 +274,11 @@ export function rotina(dados, hoje = hojeISO()) {
   const mes = mesDe(hoje);
   const avisos = [];
   const avisar = (chave, texto) => { if (dados.avisos[chave] === hoje) return; dados.avisos[chave] = hoje; avisos.push(texto); };
+  const dia = Number(hoje.slice(8, 10));
+  if (dia >= 25) {
+    const d = resumoDoMes(dados, mes).dizimo;
+    if (d.falta > 0 && !dados.avisos[`dizimo-${mes}`]) avisar(`dizimo-${mes}`, `🙏 Lembrete com carinho: o dízimo de ${nomeMes(mes)} é ${dinheiro(d.devido)} (10% das entradas) e falta ${dinheiro(d.falta)}. Quando entregar, mande: *dízimo 0,00*`);
+  }
   for (const f of dados.fixas || []) {
     for (const m of [mes, proximoMes(mes)]) {
       if (pagamentoDaFixa(dados, f, m)) continue;

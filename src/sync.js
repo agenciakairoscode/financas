@@ -53,6 +53,13 @@ try {
       console.log('Resposta enviada ao grupo.');
       await new Promise((r) => setTimeout(r, 4000));
     }
+    // recados guardados (criptografados) para mandar ao grupo uma vez
+    while (dados.anuncios?.length && aberto && !saiu && dados.config.grupo) {
+      await sock.sendMessage(dados.config.grupo, { text: dados.anuncios[0] });
+      dados.anuncios.shift();
+      console.log('Recado enviado ao grupo.');
+      await new Promise((r) => setTimeout(r, 3000));
+    }
     dados.ultimaSync = dataLocal();
     salvarDados(dados, SENHA);
   }

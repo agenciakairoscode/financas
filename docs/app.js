@@ -70,6 +70,7 @@ setInterval(recarregar, 5 * 60 * 1000);
 
 // ---------- ícones ----------
 const ICONES = {
+  Dízimo: '<path d="M12 3v18M7 8h10"/><path d="M5 21h14"/>',
   Mercado: '<path d="M3 4h2l2.4 11h11l2-8H6.2"/><circle cx="9" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>',
   Alimentação: '<path d="M7 3v8m-3-8v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 0-3 2.5-3 6 0 2 1 3 3 3v9"/>',
   Casa: '<path d="M3 11 12 4l9 7M5 9.5V20h14V9.5M10 20v-5h4v5"/>',
@@ -82,7 +83,7 @@ const ICONES = {
   Extra: '<path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3.2 2.2 2.8 5 3.3 5 1.3 5 3.5-2.2 3.3-5 3.3-5-1.2-5-3"/>',
   bomba: '<path d="M4 20V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 20h12M14 9h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3M7 7h4"/>',
 };
-const CORES = { Mercado: '#4b3df0', Alimentação: '#ff9f43', Casa: '#6c5cff', Carro: '#2d9cdb', Saúde: '#ff4d67', Lazer: '#c56cf0', Compras: '#1fbf75', Outros: '#8a8aa6' };
+const CORES = { Dízimo: '#c9a800', Mercado: '#4b3df0', Alimentação: '#ff9f43', Casa: '#6c5cff', Carro: '#2d9cdb', Saúde: '#ff4d67', Lazer: '#c56cf0', Compras: '#1fbf75', Outros: '#8a8aa6' };
 const icone = (k) => `<svg viewBox="0 0 24 24">${ICONES[k] || ICONES.Outros}</svg>`;
 
 // ---------- desenhar ----------
@@ -96,6 +97,7 @@ function desenhar() {
   $('#entradas').textContent = brl(r.entradas);
   $('#saidas').textContent = brl(r.saidas);
 
+  desenharDizimo(r);
   desenharFixos(r);
   desenharCategorias(r);
   desenharCombustivel(r);
@@ -110,6 +112,17 @@ function quando(iso) {
   return `em ${ddmm(iso)}`;
 }
 
+function desenharDizimo(r) {
+  const d = r.dizimo;
+  const pct = d.devido ? Math.min(100, (d.entregue / d.devido) * 100) : 0;
+  $('#dizimo').innerHTML = d.devido || d.entregue ? `
+    <div class="diz-linha"><div><small>10% das entradas</small><strong>${brl(d.devido)}</strong></div>
+      <div class="diz-dir"><small>${d.falta > 0 ? 'Falta entregar' : 'Entregue'}</small><strong class="${d.falta > 0 ? '' : 'ok'}">${d.falta > 0 ? brl(d.falta) : '✓ ' + brl(d.entregue)}</strong></div></div>
+    <div class="barrinha"><i style="width:${pct}%;background:var(--amarelo-escuro)"></i></div>
+    <small class="diz-nota">Entregue: ${brl(d.entregue)}${d.falta > 0 ? ' · toque no + › Saída › Dízimo' : ' · Deus abençoe a fidelidade de vocês!'}</small>`
+    : '<p class="vazio-mini">Quando entrar dinheiro, aqui aparece o dízimo do mês (10%).</p>';
+}
+
 function desenharFixos(r) {
   $('#fixos').innerHTML = r.fixos.length ? r.fixos.map((f) => {
     const status = f.pago ? 'pago' : f.valor == null ? 'sem valor ainda' : f.estimado ? (f.varia ? 'média, falta a conta chegar' : 'previsto') : 'conta chegou';
@@ -119,6 +132,7 @@ function desenharFixos(r) {
       <span class="valor">${f.valor != null ? (f.estimado && !f.pago && f.varia ? '≈ ' : '') + brl(f.valor) : '?'}</span></li>`;
   }).join('') : `<li class="vazio-mini">Nenhum fixo. Mande no grupo: <b>fixo internet 120 dia 10</b></li>`;
   $('#falta-fixos').textContent = brl(r.fixosPendentes);
+  $('#falta-dizimo').textContent = brl(r.dizimo.falta);
   $('#saldo-previsto').textContent = brl(r.saldoPrevisto);
   $('#saldo-previsto').classList.toggle('negativo', r.saldoPrevisto < 0);
 }
@@ -244,6 +258,7 @@ $$('[data-tipo]').forEach((b) => b.addEventListener('click', () => {
 
 // sugestões rápidas de descrição por categoria
 function atalhosDe(cat) {
+  if (cat === 'Dízimo') return ['Dízimo', 'Oferta'];
   if (cat === 'Casa') return (dados?.fixas || []).map((f) => f.nome);
   if (cat === 'Carro') return ['Gasolina', 'Etanol', 'Uber', 'Mecânico'];
   if (cat === 'Alimentação') return ['Lanche', 'Pizza', 'Restaurante', 'iFood'];
@@ -258,6 +273,9 @@ $('#grade-cats').addEventListener('click', (e) => {
   form.reset();
   $('#escolha').innerHTML = `<span class="etiqueta ${novo.tipo}">${novo.tipo === 'saida' ? '↓ Saída' : '↑ Entrada'}</span><span class="etiqueta">${icone(novo.categoria)} ${esc(novo.categoria)}</span>`;
   $('#atalhos').innerHTML = atalhosDe(novo.categoria).map((t) => `<button type="button" class="chip" data-atalho="${esc(t)}">${esc(t)}</button>`).join('');
+  const falta = novo.categoria === 'Dízimo' && dados ? resumoDoMes(dados, mesDe(hojeISO())).dizimo.falta : 0;
+  if (falta > 0) $('#atalhos').insertAdjacentHTML('afterbegin', `<button type="button" class="chip chip-diz" data-dizimo="${String(falta).replace('.', ',')}">10% do mês: ${brl(falta)}</button>`);
+  if (novo.categoria === 'Dízimo') form.descricao.value = 'Dízimo';
   $('#campos-carro').hidden = novo.categoria !== 'Carro';
   $('#campos-tanque').hidden = true;
   atualizarPrevia();
@@ -265,6 +283,8 @@ $('#grade-cats').addEventListener('click', (e) => {
 });
 
 $('#atalhos').addEventListener('click', (e) => {
+  const dz = e.target.closest('[data-dizimo]');
+  if (dz) { form.valor.value = dz.dataset.dizimo; atualizarPrevia(); return; }
   const b = e.target.closest('[data-atalho]');
   if (!b) return;
   form.descricao.value = b.dataset.atalho;

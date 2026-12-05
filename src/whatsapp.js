@@ -65,17 +65,19 @@ const AJUDA = `*Como lançar*
 • mercado 150
 • pizza 80 #alimentação  _(a # escolhe a categoria)_
 • +3000 salário  _(entrada)_
+• dízimo 300  _(10% das entradas)_
 • gasolina 250 km 45320  _(tanque cheio + km)_
 • luz 187,40  _(paga o fixo do mês)_
 • luz veio 187,40  _(a conta chegou)_
 • fixo internet 120 dia 10  _(novo fixo)_
 
-*Categorias*: Mercado · Alimentação · Casa · Carro · Saúde · Lazer · Compras · Outros
+*Categorias*: Dízimo · Mercado · Alimentação · Casa · Carro · Saúde · Lazer · Compras · Outros
 *Entradas*: Salário · Extra · Outros
 
 *Perguntas*: resumo · fixos · extrato · apagar
 
-_Leio o grupo a cada ~30 min e respondo tudo junto._`;
+_Leio o grupo a cada ~30 min e respondo tudo junto._
+_"Honra ao Senhor com os teus bens" (Pv 3:9) 🙏_`;
 
 export function textoResumo(dados) {
   const r = resumoDoMes(dados);
@@ -83,6 +85,7 @@ export function textoResumo(dados) {
   return `*${nomeMes(r.mes)[0].toUpperCase() + nomeMes(r.mes).slice(1)} até agora*
 🔴 Saídas: ${dinheiro(r.saidas)}${cats ? '\n' + cats : ''}
 🟢 Entradas: ${dinheiro(r.entradas)}
+🙏 Dízimo: ${dinheiro(r.dizimo.entregue)} de ${dinheiro(r.dizimo.devido)}${r.dizimo.falta > 0 ? ` (falta ${dinheiro(r.dizimo.falta)})` : r.dizimo.devido ? ' ✓' : ''}
 📌 Fixos que faltam: ${dinheiro(r.fixosPendentes)}
 🔮 Previsão do mês: ${dinheiro(r.saldoPrevisto)}`;
 }

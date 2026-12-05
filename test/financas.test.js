@@ -20,7 +20,9 @@ test('resumo do mês com fixos na previsão', () => {
   assert.equal(nomes.Luz.valor, 180); // média
   assert.equal(nomes.Internet.valor, 120);
   assert.equal(r.fixosPendentes, 300 + (nomes['Água'] ? nomes['Água'].valor || 0 : 0));
-  assert.equal(r.saldoPrevisto, 3500 - 1680 - r.fixosPendentes);
+  assert.equal(r.dizimo.devido, 350);
+  assert.equal(r.dizimo.falta, 350);
+  assert.equal(r.saldoPrevisto, Math.round((3500 - 1680 - r.fixosPendentes - 350) * 100) / 100);
 });
 
 test('luz veio e depois paguei', () => {
@@ -86,4 +88,18 @@ test('fixo pelo nome não duplica (casa)', () => {
   assert.equal(resumoDoMes(d, '2026-12').fixos.find((f) => f.id === 'casa').pago, true);
   mandar(d, 'mercado pra casa 50', '2026-12-06T08:00:00');
   assert.equal(d.lancamentos.at(-1).fixa, undefined);
+});
+
+test('dízimo: 10% das entradas, entrega e lembrete', () => {
+  const d = dadosNovos('2026-12-01T08:00:00');
+  const [r1] = mandar(d, '+3000 salário', '2026-12-05T09:00:00');
+  assert.match(r1, /Dízimo desta entrada: R[$].300,00/);
+  const [r2] = mandar(d, 'dízimo 200', '2026-12-06T09:00:00');
+  assert.equal(d.lancamentos.at(-1).categoria, 'Dízimo');
+  assert.match(r2, /Falta R[$].100,00/);
+  assert.ok(rotina(d, '2026-12-25').some((x) => /dízimo de dezembro/.test(x)));
+  assert.equal(rotina(d, '2026-12-26').filter((x) => /dízimo/.test(x)).length, 0); // só 1 vez no mês
+  const [r3] = mandar(d, 'oferta 100', '2026-12-27T09:00:00');
+  assert.match(r3, /completo/);
+  assert.equal(resumoDoMes(d, '2026-12').dizimo.falta, 0);
 });
