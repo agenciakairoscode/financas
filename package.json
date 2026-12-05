@@ -1,0 +1,21 @@
+{
+  "name": "financas-whatsapp",
+  "version": "1.0.0",
+  "description": "Controle financeiro do casal alimentado por um grupo do WhatsApp",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "conectar": "node src/conectar.js",
+    "sincronizar": "node src/sync.js",
+    "painel": "node src/painel-local.js",
+    "test": "node --test test/"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.2",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4"
+  }
+}

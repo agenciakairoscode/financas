@@ -1,0 +1,39 @@
+name: Sincronizar WhatsApp
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'   # a cada 30 min (o GitHub às vezes atrasa um pouco)
+  workflow_dispatch:          # botão "Run workflow" para atualizar na hora
+
+concurrency:
+  group: sincronizar
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sincronizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev
+      - name: Ler o grupo e anotar
+        env:
+          SENHA_PAINEL: ${{ secrets.SENHA_PAINEL }}
+          CHAVE_SESSAO: ${{ secrets.CHAVE_SESSAO }}
+          URL_PAINEL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: node src/sync.js
+      - name: Guardar dados e sessão
+        if: always()
+        run: |
+          git config user.name "controle-financeiro"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A estado docs/dados.enc 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "sincronização $(TZ=America/Sao_Paulo date '+%d/%m %H:%M')"
+          git push
