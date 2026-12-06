@@ -102,7 +102,7 @@ export function interpretarLinha(original) {
   const cmd = norm.replace(/^[!/#]/, '').replace(/[?.!]+$/, '').trim();
 
   // ---- comandos ----
-  if (/^(ajuda|help|comandos|como usa)$/.test(cmd)) return { acao: 'comando', comando: 'ajuda' };
+  if (/^(ajuda|help|comandos|como usa|como funciona|menu|novo|novo lancamento|lancar|opcoes|instrucoes|robo|robozinho|(oi|ola|ei) robo(zinho)?)$/.test(cmd)) return { acao: 'comando', comando: 'ajuda' };
   if (/^(saldo|resumo|total|como estamos|mes|resumo do mes)$/.test(cmd)) return { acao: 'comando', comando: 'resumo' };
   if (/^(extrato|ultimos|lista)$/.test(cmd)) return { acao: 'comando', comando: 'extrato' };
   if (/^(fixos|fixas|previsao|gastos fixos|pendentes|falta pagar)$/.test(cmd)) return { acao: 'comando', comando: 'fixos' };

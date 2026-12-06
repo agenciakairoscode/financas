@@ -53,3 +53,8 @@ test('valores', () => {
   assert.equal(lerValor('2.000'), 2000);
   assert.equal(lerValor('45,9'), 45.9);
 });
+
+test('menu, novo e robô mostram a ajuda (oi sozinho não)', () => {
+  for (const t of ['menu', 'Novo', 'novo lançamento', 'Menu!', 'opções', 'robô', 'oi robô', 'Olá robozinho']) assert.equal(L(t)?.comando, 'ajuda', t);
+  assert.equal(L('oi'), null);
+});

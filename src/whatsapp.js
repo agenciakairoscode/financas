@@ -150,7 +150,9 @@ export function processar(dadosOriginais, mensagens, { painel } = {}) {
 
   const partes = [];
   if (linhas.length) partes.push(`*Anotei:*\n${linhas.join('\n')}`);
-  if (comandos.has('ajuda')) partes.push(AJUDA);
+  if (comandos.has('ajuda')) partes.push(AJUDA + (painel ? `
+
+📱 App (botão + para lançar): ${painel}` : ''));
   if (comandos.has('fixos')) partes.push(textoFixos(d));
   if (comandos.has('extrato')) partes.push(textoExtrato(d));
   if (comandos.has('painel') && painel) partes.push(`App: ${painel}`);
